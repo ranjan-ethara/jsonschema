@@ -1,40 +1,15 @@
 """
 typing.Protocol classes for jsonschema interfaces.
 """
-
-# for reference material on Protocols, see
-#   https://www.python.org/dev/peps/pep-0544/
-
 from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, runtime_checkable
-
-# in order for Sphinx to resolve references accurately from type annotations,
-# it needs to see names like `jsonschema.TypeChecker`
-# therefore, only import at type-checking time (to avoid circular references),
-# but use `jsonschema` for any types which will otherwise not be resolvable
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
-
     import referencing.jsonschema
-
     from jsonschema import _typing
     from jsonschema.exceptions import ValidationError
     import jsonschema
     import jsonschema.validators
-
-# For code authors working on the validator protocol, these are the three
-# use-cases which should be kept in mind:
-#
-# 1. As a protocol class, it can be used in type annotations to describe the
-#    available methods and attributes of a validator
-# 2. It is the source of autodoc for the validator documentation
-# 3. It is runtime_checkable, meaning that it can be used in isinstance()
-#    checks.
-#
-# Since protocols are not base classes, isinstance() checking is limited in
-# its capabilities. See docs on runtime_checkable for detail
-
 
 @runtime_checkable
 class Validator(Protocol):
@@ -81,38 +56,15 @@ class Validator(Protocol):
         their public API.
 
     """
-
-    #: An object representing the validator's meta schema (the schema that
-    #: describes valid schemas in the given version).
     META_SCHEMA: ClassVar[Mapping]
-
-    #: A mapping of validation keywords (`str`\s) to functions that
-    #: validate the keyword with that name. For more information see
-    #: `creating-validators`.
     VALIDATORS: ClassVar[Mapping]
-
-    #: A `jsonschema.TypeChecker` that will be used when validating
-    #: :kw:`type` keywords in JSON schemas.
     TYPE_CHECKER: ClassVar[jsonschema.TypeChecker]
-
-    #: A `jsonschema.FormatChecker` that will be used when validating
-    #: :kw:`format` keywords in JSON schemas.
     FORMAT_CHECKER: ClassVar[jsonschema.FormatChecker]
-
-    #: A function which given a schema returns its ID.
     ID_OF: _typing.id_of
-
-    #: The schema that will be used to validate instances
     schema: Mapping | bool
 
-    def __init__(
-        self,
-        schema: Mapping | bool,
-        resolver: Any = None,  # deprecated
-        format_checker: jsonschema.FormatChecker | None = None,
-        *,
-        registry: referencing.jsonschema.SchemaRegistry = ...,
-    ) -> None: ...
+    def __init__(self, schema: Mapping | bool, resolver: Any=None, format_checker: jsonschema.FormatChecker | None=None, *, registry: referencing.jsonschema.SchemaRegistry=...) -> None:
+        ...
 
     @classmethod
     def check_schema(cls, schema: Mapping | bool) -> None:
@@ -126,6 +78,7 @@ class Validator(Protocol):
                 if the schema is invalid
 
         """
+        pass
 
     def is_type(self, instance: Any, type: str) -> bool:
         """
@@ -152,6 +105,7 @@ class Validator(Protocol):
                 if ``type`` is not a known type
 
         """
+        pass
 
     def is_valid(self, instance: Any) -> bool:
         """
@@ -166,9 +120,10 @@ class Validator(Protocol):
         False
 
         """
+        pass
 
     def iter_errors(self, instance: Any) -> Iterable[ValidationError]:
-        r"""
+        """
         Lazily yield each of the validation errors in the given instance.
 
         >>> schema = {
@@ -187,6 +142,7 @@ class Validator(Protocol):
             Calling this function with a second schema argument is deprecated.
             Use `Validator.evolve` instead.
         """
+        pass
 
     def validate(self, instance: Any) -> None:
         """
@@ -205,6 +161,7 @@ class Validator(Protocol):
         ValidationError: [2, 3, 4] is too long
 
         """
+        pass
 
     def evolve(self, **kwargs) -> Validator:
         """
@@ -228,3 +185,4 @@ class Validator(Protocol):
         ... )
         Draft7Validator(schema=..., format_checker=None)
         """
+        pass

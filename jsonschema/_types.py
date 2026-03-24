@@ -1,65 +1,39 @@
 from __future__ import annotations
-
 from typing import TYPE_CHECKING
 import numbers
-
 from attrs import evolve, field, frozen
 from rpds import HashTrieMap
-
 from jsonschema.exceptions import UndefinedTypeCheck
-
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from typing import Any
 
-
-# unfortunately, the type of HashTrieMap is generic, and if used as an attrs
-# converter, the generic type is presented to mypy, which then fails to match
-# the concrete type of a type checker mapping
-# this "do nothing" wrapper presents the correct information to mypy
-def _typed_map_converter(
-    init_val: Mapping[str, Callable[[TypeChecker, Any], bool]],
-) -> HashTrieMap[str, Callable[[TypeChecker, Any], bool]]:
-    return HashTrieMap.convert(init_val)
-
+def _typed_map_converter(init_val: Mapping[str, Callable[[TypeChecker, Any], bool]]) -> HashTrieMap[str, Callable[[TypeChecker, Any], bool]]:
+    pass
 
 def is_array(checker, instance):
-    return isinstance(instance, list)
-
+    pass
 
 def is_bool(checker, instance):
-    return isinstance(instance, bool)
-
+    pass
 
 def is_integer(checker, instance):
-    # bool inherits from int, so ensure bools aren't reported as ints
-    if isinstance(instance, bool):
-        return False
-    return isinstance(instance, int)
-
+    pass
 
 def is_null(checker, instance):
-    return instance is None
-
+    pass
 
 def is_number(checker, instance):
-    # bool inherits from int, so ensure bools aren't reported as ints
-    if isinstance(instance, bool):
-        return False
-    return isinstance(instance, numbers.Number)
-
+    pass
 
 def is_object(checker, instance):
-    return isinstance(instance, dict)
-
+    pass
 
 def is_string(checker, instance):
-    return isinstance(instance, str)
-
+    pass
 
 def is_any(checker, instance):
-    return True
-
+    pass
 
 @frozen(repr=False)
 class TypeChecker:
@@ -82,14 +56,11 @@ class TypeChecker:
             The initial mapping of types to their checking functions.
 
     """
-
-    _type_checkers: HashTrieMap[
-        str, Callable[[TypeChecker, Any], bool],
-    ] = field(default=HashTrieMap(), converter=_typed_map_converter)
+    _type_checkers: HashTrieMap[str, Callable[[TypeChecker, Any], bool]] = field(default=HashTrieMap(), converter=_typed_map_converter)
 
     def __repr__(self):
-        types = ", ".join(repr(k) for k in sorted(self._type_checkers))
-        return f"<{self.__class__.__name__} types={{{types}}}>"
+        types = ', '.join((repr(k) for k in sorted(self._type_checkers)))
+        return f'<{self.__class__.__name__} types={{{types}}}>'
 
     def is_type(self, instance, type: str) -> bool:
         """
@@ -112,12 +83,7 @@ class TypeChecker:
                 if ``type`` is unknown to this object.
 
         """
-        try:
-            fn = self._type_checkers[type]
-        except KeyError:
-            raise UndefinedTypeCheck(type) from None
-
-        return fn(self, instance)
+        pass
 
     def redefine(self, type: str, fn) -> TypeChecker:
         """
@@ -137,7 +103,7 @@ class TypeChecker:
                 type and false otherwise.
 
         """
-        return self.redefine_many({type: fn})
+        pass
 
     def redefine_many(self, definitions=()) -> TypeChecker:
         """
@@ -150,8 +116,7 @@ class TypeChecker:
                 A dictionary mapping types to their checking functions.
 
         """
-        type_checkers = self._type_checkers.update(definitions)
-        return evolve(self, type_checkers=type_checkers)
+        pass
 
     def remove(self, *types) -> TypeChecker:
         """
@@ -170,35 +135,10 @@ class TypeChecker:
                 if any given type is unknown to this object
 
         """
-        type_checkers = self._type_checkers
-        for each in types:
-            try:
-                type_checkers = type_checkers.remove(each)
-            except KeyError:
-                raise UndefinedTypeCheck(each) from None
-        return evolve(self, type_checkers=type_checkers)
-
-
-draft3_type_checker = TypeChecker(
-    {
-        "any": is_any,
-        "array": is_array,
-        "boolean": is_bool,
-        "integer": is_integer,
-        "object": is_object,
-        "null": is_null,
-        "number": is_number,
-        "string": is_string,
-    },
-)
-draft4_type_checker = draft3_type_checker.remove("any")
-draft6_type_checker = draft4_type_checker.redefine(
-    "integer",
-    lambda checker, instance: (
-        is_integer(checker, instance)
-        or (isinstance(instance, float) and instance.is_integer())
-    ),
-)
+        pass
+draft3_type_checker = TypeChecker({'any': is_any, 'array': is_array, 'boolean': is_bool, 'integer': is_integer, 'object': is_object, 'null': is_null, 'number': is_number, 'string': is_string})
+draft4_type_checker = draft3_type_checker.remove('any')
+draft6_type_checker = draft4_type_checker.redefine('integer', lambda checker, instance: is_integer(checker, instance) or (isinstance(instance, float) and instance.is_integer()))
 draft7_type_checker = draft6_type_checker
 draft201909_type_checker = draft7_type_checker
 draft202012_type_checker = draft201909_type_checker
